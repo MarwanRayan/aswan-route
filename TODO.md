@@ -1,0 +1,11 @@
+# TODO - missing information (not invented)
+- Visit hours per stop: chip is a placeholder.
+- Draw rules (how winners are picked, date, number of winners): placeholder row.
+- Voucher expiry: not stated anywhere.
+- Pin positions for stops 2, 3, 12 are approximate (no surveyed coordinates). Directions use place-name search. To verify.
+- Stops 2, 7, 8, 11 have no photo: illustration placeholder.
+- Stop 1 uses the real photo; `ILL.station()` exists if the illustration is preferred.
+- Program Map renovation-status colours (retained / mild / needed): decide whether visitors should see them.
+- "Rate" is stored locally only; needs a team endpoint.
+- Stop 5 detail still flagged `toVerify` internally.
+- Not tested for real: Leaflet, QR libraries, web fonts, phone camera, GPS (tested with stand-ins in headless Chromium).
