@@ -7,3 +7,5 @@
 - RTL: logical CSS, mirrored arrows, Arabic punctuation, all strings translated.
 - Inline SVG illustrations and icons; new colours and fonts (Reem Kufi, Readex Pro).
 - Fixed: Leaflet global shadowed by a helper; tap target size of brand link.
+- Back button on every page except Home.
+- Audio guide on each stop: reads the brief aloud in 8 languages (EN, AR, FR, DE, ES, IT, RU, ZH).

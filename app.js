@@ -65,7 +65,7 @@ function logo(){return '<svg viewBox="0 0 32 32" aria-hidden="true"><polygon poi
 function topbar(cur){
  const items=[["home","home",t("home")],["map","map",t("map")],["game","tri",t("game")],["wallet","ticket",t("wallet")],["account","user",t("account")]];
  return (S.team?'<div class="teambar"><span>'+t("teamMode")+'</span><button data-act="teamoff">'+t("teamExit")+'</button></div>':'')+
- '<header class="top"><a class="brand" href="#home">'+logo()+'<span>'+t("app")+'</span></a><nav class="topnav" aria-label="'+t("nav")+'">'+items.map(i=>'<a href="#'+i[0]+'"'+(cur===i[0]?' class="on" aria-current="page"':'')+'>'+ic(i[1])+i[2]+'</a>').join("")+'</nav>'+
+ '<header class="top">'+(cur==="home"?'':'<button class="chipbtn backbtn" data-act="back" aria-label="'+t("backAria")+'">'+ic("chev","back-ic")+'<span>'+t("back")+'</span></button>')+'<a class="brand" href="#home">'+logo()+'<span>'+t("app")+'</span></a><nav class="topnav" aria-label="'+t("nav")+'">'+items.map(i=>'<a href="#'+i[0]+'"'+(cur===i[0]?' class="on" aria-current="page"':'')+'>'+ic(i[1])+i[2]+'</a>').join("")+'</nav>'+
  '<button class="chipbtn" data-act="lang" lang="'+(S.lang==="ar"?"en":"ar")+'" aria-label="'+t("langAria")+'">'+t("langBtn")+'</button></header>'}
 function tabbar(cur){
  const items=[["home","home",t("home")],["map","map",t("map")],["game","tri",t("game")],["wallet","ticket",t("wallet")],["account","user",t("account")]];
@@ -165,13 +165,29 @@ function vHome(){
  if(desktop())return vDesk("home");
  return topbar("home")+'<main>'+heroBlock()+'<div class="pad">'+howCard()+progressCard()+'</div><div id="stoplist">'+stopList()+'</div></main>'+tabbar("home")}
 /* ----- stop ----- */
+function audText(n,c){return c==="en"||c==="ar"?n["brief_"+c]:(window.AUD&&AUD[c]&&AUD[c][n.n-1])||""}
+let speaking=false;
+function audioCard(n){
+ const cur=S.aud||S.lang;
+ return '<div class="card audio" aria-label="'+t("audTitle")+'"><div class="arow"><h3>'+ic("sound")+t("audTitle")+'</h3><button class="btn alt" data-act="speak" data-n="'+n.n+'" aria-pressed="'+speaking+'">'+(speaking?ic("close")+t("audStop"):ic("sound")+t("audPlay"))+'</button></div>'+
+ '<div class="alangs" role="group" aria-label="'+t("audLang")+'">'+AUDIO_LANGS.map(l=>'<button class="chipbtn sm" data-act="alang" data-c="'+l.c+'" lang="'+l.c+'" aria-pressed="'+(cur===l.c)+'">'+l.name+'</button>').join("")+'</div><p class="note" id="audMsg" aria-live="polite" style="margin:8px 0 0"></p></div>'}
+function stopSpeech(){try{speechSynthesis.cancel()}catch(e){}speaking=false}
+function speak(n){
+ const c=S.aud||S.lang,L0=AUDIO_LANGS.find(l=>l.c===c),txt=audText(n,c),msg=document.getElementById("audMsg");
+ if(!("speechSynthesis" in window)||!txt){if(msg)msg.textContent=t("audNo");return}
+ if(speaking){stopSpeech();render();return}
+ const vs=speechSynthesis.getVoices(),v=vs.find(x=>x.lang.replace("_","-").toLowerCase()===L0.tag.toLowerCase())||vs.find(x=>x.lang.toLowerCase().startsWith(c));
+ if(vs.length&&!v){if(msg)msg.textContent=t("audNoVoice");return}
+ const u=new SpeechSynthesisUtterance(txt);u.lang=v?v.lang:L0.tag;if(v)u.voice=v;u.rate=.95;
+ u.onend=u.onerror=()=>{if(speaking){speaking=false;render()}};
+ speechSynthesis.cancel();speechSynthesis.speak(u);speaking=true;render()}
 function vNode(id){
  const n=nodeById(id);if(!n)return vHome();const u=U(),done=isDone(id),nx=id<12?nodeById(id+1):null;if(u){u.last=id;save()}
  const hero=HAS_IMG.indexOf(id)>=0?'<img src="img/node'+id+'.jpg" alt="'+esc(t("stopPhoto",{x:nmShort(n)}))+'" loading="eager">':'<div class="ph d'+n.day+'c">'+ILL.stopIcon(id)+'</div>';
  let h=topbar("")+'<main class="col"><div class="stoptop"><a class="chipbtn" href="#home">'+ic("chev","back-ic")+t("allStops")+'</a><span class="count">'+t("stopOf",{x:id})+'</span></div>';
  h+='<div class="hero-img d'+n.day+'c" style="--dc:'+DC[n.day]+'">'+hero+'</div><div class="stopbody">';
  h+='<div class="chips"><span class="pill d'+n.day+'">'+DAYS[n.day][S.lang]+'</span><span class="pill mute">'+t("hours")+'</span>'+(S.team&&n.tag?'<span class="pill ok">'+esc(n.tag)+'</span>':'')+(S.team&&(n.toVerify||n.internal)?'<span class="pill mute">'+esc(n.internal||"to verify")+'</span>':'')+'</div>';
- h+='<h1>'+esc(nm(n))+'</h1><h2>'+t("history")+'</h2><p>'+esc(LT(n,"brief"))+'</p><h2>'+t("plan")+'</h2><p>'+esc(LT(n,"act"))+'</p>';
+ h+='<h1>'+esc(nm(n))+'</h1><h2>'+t("history")+'</h2><p>'+esc(LT(n,"brief"))+'</p>'+audioCard(n)+'<h2>'+t("plan")+'</h2><p>'+esc(LT(n,"act"))+'</p>';
  h+='<div class="card tricard"><div class="row"><div class="doorill" role="img" aria-label="'+t("doorAlt")+'">'+ILL.door()+'</div><div><h3>'+t("findTri")+'</h3><p class="note" style="margin:0">'+t("triHint")+'</p></div></div>';
  h+='<div style="margin-top:14px">'+(done?'<p><span class="pill ok">'+ic("check","")+' '+t("photographed")+'</span></p><img class="thumbimg" alt="" src="'+u.tri[id].img+'"><button class="btn alt block" style="margin-top:10px" data-act="snap" data-kind="tri">'+ic("camera")+t("retake")+'</button>':
   '<button class="btn big block" data-act="snap" data-kind="tri">'+ic("camera")+t("snap")+'</button>'+(u?'':'<p class="note" style="text-align:center;margin:10px 0 0">'+t("snapFirst")+'</p>'))+'</div>';
@@ -269,6 +285,9 @@ root.addEventListener("click",e=>{
  const el=e.target.closest("[data-act]");if(!el)return;const a=el.getAttribute("data-act");
  if(a==="sheetbg"){if(e.target===el){sheet=null;render()}return}
  switch(a){
+  case"back":if(navCount>0)history.back();else location.hash="#home";break;
+  case"speak":speak(nodeById(+e.target.closest("[data-n]").dataset.n));break;
+  case"alang":stopSpeech();S.aud=e.target.closest("[data-c]").dataset.c;save();render();break;
   case"lang":S.lang=S.lang==="ar"?"en":"ar";save();render();break;
   case"teamoff":S.team=false;save();location.hash="#home";render();break;
   case"day":dayFilter=Number(el.getAttribute("data-d"));selStop=null;refreshFilter();break;
@@ -335,7 +354,7 @@ function render(){
  if(document.getElementById("qrg"))drawQR();
  const vq=document.getElementById("vqr");if(vq){try{const q=window.qrcode(0,"M");q.addData("ASWVC|v1|"+code(curOf())+"|"+curOf()+"|"+voucherFor(curOf()).left);q.make();vq.innerHTML=q.createSvgTag({cellSize:3,margin:0,scalable:true})}catch(e){}}
  if(sheet)focusSheet();else if(sc)window.scrollTo(0,sc)}
-window.addEventListener("hashchange",()=>{selStop=null;render();window.scrollTo(0,0)});
+let navCount=0;window.addEventListener("hashchange",()=>{navCount++;stopSpeech();selStop=null;render();window.scrollTo(0,0)});
 mq.addEventListener?mq.addEventListener("change",()=>render()):mq.addListener(()=>render());
 render();
 })();

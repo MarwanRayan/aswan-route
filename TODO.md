@@ -9,3 +9,4 @@
 - "Rate" is stored locally only; needs a team endpoint.
 - Stop 5 detail still flagged `toVerify` internally.
 - Not tested for real: Leaflet, QR libraries, web fonts, phone camera, GPS (tested with stand-ins in headless Chromium).
+- Audio guide: uses the phone's built-in text-to-speech (no recorded audio). FR/DE/ES/IT/RU/ZH texts are my translations of the stop brief, not reviewed by native speakers. A language only plays if the device has that voice installed. Not tested on a real phone.
