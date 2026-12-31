@@ -171,8 +171,20 @@ function audioCard(n){
  const cur=S.aud||S.lang;
  return '<div class="card audio" aria-label="'+t("audTitle")+'"><div class="arow"><h3>'+ic("sound")+t("audTitle")+'</h3><button class="btn alt" data-act="speak" data-n="'+n.n+'" aria-pressed="'+speaking+'">'+(speaking?ic("close")+t("audStop"):ic("sound")+t("audPlay"))+'</button></div>'+
  '<div class="alangs" role="group" aria-label="'+t("audLang")+'">'+AUDIO_LANGS.map(l=>'<button class="chipbtn sm" data-act="alang" data-c="'+l.c+'" lang="'+l.c+'" aria-pressed="'+(cur===l.c)+'">'+l.name+'</button>').join("")+'</div><p class="note" id="audMsg" aria-live="polite" style="margin:8px 0 0"></p></div>'}
-function stopSpeech(){try{speechSynthesis.cancel()}catch(e){}speaking=false}
+let audEl=null;
+function stopSpeech(){try{speechSynthesis.cancel()}catch(e){}if(audEl){try{audEl.pause()}catch(e){}audEl=null}speaking=false}
+function playFile(n,c,fallback){
+ const a=new Audio("audio/"+c+"/stop"+String(n.n).padStart(2,"0")+".mp3");audEl=a;let started=false;
+ a.onplaying=()=>{started=true};
+ a.onended=()=>{if(audEl===a){audEl=null;speaking=false;render()}};
+ a.onerror=()=>{if(audEl===a){audEl=null;speaking=false;if(!started)fallback();else render()}};
+ const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});
+ speaking=true;render()}
 function speak(n){
+ if(speaking){stopSpeech();render();return}
+ const c0=S.aud||S.lang;if(c0==="ar"||c0==="en"){playFile(n,c0,()=>speakTTS(n));return}
+ speakTTS(n)}
+function speakTTS(n){
  const c=S.aud||S.lang,L0=AUDIO_LANGS.find(l=>l.c===c),txt=audText(n,c),msg=document.getElementById("audMsg");
  if(!("speechSynthesis" in window)||!txt){if(msg)msg.textContent=t("audNo");return}
  if(speaking){stopSpeech();render();return}
