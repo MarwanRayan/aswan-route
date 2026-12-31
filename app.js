@@ -165,7 +165,7 @@ function vHome(){
  if(desktop())return vDesk("home");
  return topbar("home")+'<main>'+heroBlock()+'<div class="pad">'+howCard()+progressCard()+'</div><div id="stoplist">'+stopList()+'</div></main>'+tabbar("home")}
 /* ----- stop ----- */
-function audText(n,c){return c==="en"||c==="ar"?n["brief_"+c]:(window.AUD&&AUD[c]&&AUD[c][n.n-1])||""}
+function audText(n,c){return c==="en"?n.brief_en:c==="ar"?(window.AUD.ar&&AUD.ar[n.n-1])||n.brief_ar:(window.AUD&&AUD[c]&&AUD[c][n.n-1])||""}
 let speaking=false;
 function audioCard(n){
  const cur=S.aud||S.lang;
@@ -176,9 +176,9 @@ function speak(n){
  const c=S.aud||S.lang,L0=AUDIO_LANGS.find(l=>l.c===c),txt=audText(n,c),msg=document.getElementById("audMsg");
  if(!("speechSynthesis" in window)||!txt){if(msg)msg.textContent=t("audNo");return}
  if(speaking){stopSpeech();render();return}
- const vs=speechSynthesis.getVoices(),v=vs.find(x=>x.lang.replace("_","-").toLowerCase()===L0.tag.toLowerCase())||vs.find(x=>x.lang.toLowerCase().startsWith(c));
+ const vs=speechSynthesis.getVoices(),v=(c==="ar"&&vs.find(x=>/ar[-_]EG/i.test(x.lang)&&/male|shakir|شاكر/i.test(x.name)&&!/female/i.test(x.name)))||vs.find(x=>x.lang.replace("_","-").toLowerCase()===L0.tag.toLowerCase())||vs.find(x=>x.lang.toLowerCase().startsWith(c));
  if(vs.length&&!v){if(msg)msg.textContent=t("audNoVoice");return}
- const u=new SpeechSynthesisUtterance(txt);u.lang=v?v.lang:L0.tag;if(v)u.voice=v;u.rate=.95;
+ const u=new SpeechSynthesisUtterance(txt);u.lang=v?v.lang:L0.tag;if(v)u.voice=v;u.rate=c==="ar"?.9:.95;if(c==="ar")u.pitch=.85;
  u.onend=u.onerror=()=>{if(speaking){speaking=false;render()}};
  speechSynthesis.cancel();speechSynthesis.speak(u);speaking=true;render()}
 function vNode(id){

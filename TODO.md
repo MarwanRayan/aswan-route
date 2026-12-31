@@ -10,3 +10,4 @@
 - Stop 5 detail still flagged `toVerify` internally.
 - Not tested for real: Leaflet, QR libraries, web fonts, phone camera, GPS (tested with stand-ins in headless Chromium).
 - Audio guide: uses the phone's built-in text-to-speech (no recorded audio). FR/DE/ES/IT/RU/ZH texts are my translations of the stop brief, not reviewed by native speakers. A language only plays if the device has that voice installed. Not tested on a real phone.
+- Arabic audio guide now reads the Egyptian-colloquial draft scripts (voiceover/scripts_ar_eg.md) with the phone's own voice (prefers an Egyptian male voice, lower pitch). Replace with Shakir mp3 files when generated. Scripts not yet reviewed by a native speaker.
